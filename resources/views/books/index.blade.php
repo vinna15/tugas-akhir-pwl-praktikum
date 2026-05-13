@@ -12,6 +12,9 @@
                     <x-primary-button tag="a" href="{{ route('books.create')}}">
                         Tambah Data Buku
                     </x-primary-button>
+                    <x-primary-button tag="a" href="{{ route('books.print')}}">
+                        Print Data
+                    </x-primary-button>
                     <br/><br/>
                     <x-table>
                         <x-slot name="header">

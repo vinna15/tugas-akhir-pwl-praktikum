@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Bookshelf;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
@@ -107,7 +108,7 @@ class BookController extends Controller
             $validated['cover'] = $book->cover;
         }
 
-        $book->updated($validated);
+        $book->update($validated);
 
         $notif = array(
             'message' => 'Data Buku Berhasil DiUpdate',
@@ -122,6 +123,7 @@ class BookController extends Controller
      */
     public function destroy(string $id)
     {
-        //
     }
+
+
 }
