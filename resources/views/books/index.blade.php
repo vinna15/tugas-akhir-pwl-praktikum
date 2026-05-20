@@ -12,8 +12,8 @@
                     <x-primary-button tag="a" href="{{ route('books.create')}}">
                         Tambah Data Buku
                     </x-primary-button>
-                    <x-primary-button tag="a" href="{{ route('books.print')}}">
-                        Print Data
+                    <x-primary-button tag="a" href="{{ route('books.print') }}" target="blank">
+                        Print Buku
                     </x-primary-button>
                     <br/><br/>
                     <x-table>
@@ -49,9 +49,9 @@
                                         Edit
                                     </x-primary-button>
 
-                                    <form action="" method="post" onsubmit="return confirm('Apakah anda yakin?');">
+                                    <form action="{{ route('books.delete', $book->id) }}" method="post" onsubmit="return confirm('Apakah anda yakin?');">
                                         @csrf
-                                        @method('delete')    
+                                        @method('delete')
                                         <x-danger-button type="submit">
                                             Hapus
                                         </x-danger-button>

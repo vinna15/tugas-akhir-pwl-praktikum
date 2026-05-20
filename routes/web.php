@@ -22,6 +22,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     // lihat
     Route::get('/books', [BookController::class, 'index'])->name('books.index');
+    
+    //print
+    Route::get('/books/print', [BookController::class, 'print'])->name('books.print');
 
     // tambah
     Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
@@ -30,6 +33,10 @@ Route::middleware('auth')->group(function () {
     // edit
     Route::get('/books/{id}', [BookController::class, 'edit'])->name('books.edit');
     Route::patch('/books/{id}', [BookController::class, 'update'])->name('books.update');
+
+    //hapus
+    Route::delete('/books/{id}', [BookController::class, 'destroy'])->name('books.delete');
+
 });
 
 require __DIR__.'/auth.php';

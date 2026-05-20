@@ -6,6 +6,7 @@ use App\Models\Book;
 use App\Models\Bookshelf;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BookController extends Controller
 {
@@ -123,6 +124,29 @@ class BookController extends Controller
      */
     public function destroy(string $id)
     {
+        //kita cari buku berdasarakan ID
+        $book = Book::findOrFail($id);
+
+        if($book->cover && file_exists(storage_path('app/public/cover_buku'.$book->cover))){
+            unlink(storage_path('app/public/cover_buku'. $book->cover));
+        }
+
+        $book->delete();
+
+        $notif = array(
+            'message' => 'Data berhasil di hapus',
+            'alert-type' => 'success'
+        );
+        return redirect()->route('books.index')->with($notif);
+    }
+
+    public function print(){
+        //data-data buku
+        $books = Book::all();
+
+        //tampilan mana yang mau dijadikan pdf
+        $pdf = Pdf::loadView('books.print', ['books' => $books]);
+        return $pdf->stream('data_buku.pdf');
     }
 
 
