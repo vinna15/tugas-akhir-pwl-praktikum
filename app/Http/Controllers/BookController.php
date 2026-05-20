@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Imports\BooksImport;
 use App\Models\Book;
 use App\Models\Bookshelf;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\BooksExport;
 
 class BookController extends Controller
 {
@@ -25,7 +29,7 @@ class BookController extends Controller
     public function create()
     {
         $data['bookshelves'] = Bookshelf::pluck('name', 'id');
-        return view('books.create', $data);  
+        return view('books.create', $data);
     }
 
     /**
@@ -37,17 +41,18 @@ class BookController extends Controller
         $validated = $request->validate([
             'title' => 'required|max:255',
             'author' => 'required|max:150',
-            'year' => 'required|digits:4|integer|min:1900|max:'.(date('Y')),
+            'year' => 'required|digits:4|integer|min:1900|max:' . (date('Y')),
             'publisher' => 'required|max:100',
             'city' => 'required|max:75',
             'bookshelf_id' => 'required',
             'cover' => 'nullable|image',
         ]);
 
-        if($request->hasFile('cover')){
+        if ($request->hasFile('cover')) {
             $path = $request->file('cover')->storeAs(
                 'cover_buku',
-                'cover_buku'.time().'.'.$request->file('cover')->extension(), 'public'
+                'cover_buku' . time() . '.' . $request->file('cover')->extension(),
+                'public'
             );
             $validated['cover'] = basename($path);
         }
@@ -60,7 +65,7 @@ class BookController extends Controller
         );
 
         return redirect()->route('books.index')->with($notif);
-        
+
     }
 
     /**
@@ -91,7 +96,7 @@ class BookController extends Controller
         $validated = $request->validate([
             'title' => 'required|max:255',
             'author' => 'required|max:150',
-            'year' => 'required|digits:4|integer|min:1900|max:'.(date('Y')),
+            'year' => 'required|digits:4|integer|min:1900|max:' . (date('Y')),
             'publisher' => 'required|max:100',
             'city' => 'required|max:75',
             'bookshelf_id' => 'required',
@@ -100,12 +105,12 @@ class BookController extends Controller
 
         $book = Book::findOrFail($id);
 
-        if($request->hasFile('cover')){
+        if ($request->hasFile('cover')) {
             $file = $request->file('cover');
-            $filename = 'cover_buku'.time().'.'.$file->extension();
+            $filename = 'cover_buku' . time() . '.' . $file->extension();
             $file->storeAs('cover_buku', $filename, 'public');
             $validated['cover'] = $filename;
-        }else{
+        } else {
             $validated['cover'] = $book->cover;
         }
 
@@ -127,8 +132,8 @@ class BookController extends Controller
         //kita cari buku berdasarakan ID
         $book = Book::findOrFail($id);
 
-        if($book->cover && file_exists(storage_path('app/public/cover_buku'.$book->cover))){
-            unlink(storage_path('app/public/cover_buku'. $book->cover));
+        if ($book->cover && file_exists(storage_path('app/public/cover_buku' . $book->cover))) {
+            unlink(storage_path('app/public/cover_buku' . $book->cover));
         }
 
         $book->delete();
@@ -140,7 +145,8 @@ class BookController extends Controller
         return redirect()->route('books.index')->with($notif);
     }
 
-    public function print(){
+    public function print()
+    {
         //data-data buku
         $books = Book::all();
 
@@ -149,5 +155,22 @@ class BookController extends Controller
         return $pdf->stream('data_buku.pdf');
     }
 
+    public function export()
+    {
+        return Excel::download(new BooksExport, 'data_buku.xlsx');
+    }
 
+    public function import(Request $req){
+        $req->validate([
+            'file' => 'required|max:10000|mimes:xlsx,xls',
+        ]);
+
+        Excel::import(new BooksImport, $req->file('file'));
+        
+        $notif = array(
+            'message' => 'Import Data Buku Berhasil',
+            'alert-type' => 'success'
+        );
+        return redirect()->route('books.index')->with($notif);
+    }
 }

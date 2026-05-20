@@ -25,6 +25,10 @@ Route::middleware('auth')->group(function () {
     
     //print
     Route::get('/books/print', [BookController::class, 'print'])->name('books.print');
+    
+    //export
+    Route::get('/books/export', [BookController::class, 'export'])->name('books.export');
+    Route::post('/books/import', [BookController::class, 'import'])->name('books.import');
 
     // tambah
     Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
