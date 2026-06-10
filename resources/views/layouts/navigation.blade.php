@@ -18,6 +18,9 @@
                     <x-nav-link :href="route('books.index')" :active="request()->routeIs('books.index')">
                         {{ __('Buku') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('students.index')" :active="request()->routeIs('books.index')">
+                        {{ __('Mahasiswa') }}
+                    </x-nav-link>
                 </div>
             </div>
 
